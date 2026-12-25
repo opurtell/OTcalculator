@@ -16,6 +16,12 @@ export interface DerivedPayPanelProps {
    * of its own — the base hourly rate. Only the base annual field is offered.
    */
   secondaryEditable?: boolean
+  /**
+   * Read-only figures shown under the second one — a casual's loaded hourly
+   * rate, so a payslip's casual rate can be matched to a step. Derived, so not
+   * offered while the user is entering their own figures.
+   */
+  extraRows?: { label: string; value: number }[]
   /** Rate currency, e.g. "04/12/2025". Never omitted — see the copy deck. */
   ratesEffective: string
   /** Switches both figures from derived to hand-entered. */
@@ -43,6 +49,7 @@ export function DerivedPayPanel({
   fortnightly,
   secondaryLabel = 'Fortnightly',
   secondaryEditable = true,
+  extraRows = [],
   ratesEffective,
   overridden = false,
   onOverride,
@@ -90,6 +97,12 @@ export function DerivedPayPanel({
         <span>{secondaryLabel}</span>
         <Money value={fortnightly} />
       </div>
+      {extraRows.map((row) => (
+        <div className="sl-derived__row" key={row.label}>
+          <span>{row.label}</span>
+          <Money value={row.value} />
+        </div>
+      ))}
       <p className="sl-derived__note">Rates effective {ratesEffective}</p>
       <button type="button" className="sl-derived__override" onClick={onOverride}>
         Doesn't match your payslip? Enter your own figures →
