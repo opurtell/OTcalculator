@@ -36,6 +36,27 @@ describe('SetupScreen', () => {
     expect(html).not.toContain('>5<')
   })
 
+  it('shows a casual the loaded hourly rate under the base hourly', () => {
+    // AP1 Step 2: $95,698 × 12/313 ÷ 76 = $48.28 base; +25% (B14.2) = $60.34,
+    // the figure a casual payslip prints, so it can be matched to a step.
+    const casual = renderToStaticMarkup(
+      <SetupScreen
+        {...props}
+        employment="casual"
+        onEmploymentChange={() => {}}
+        fortnightly={(95_698 * 12) / 313 / 76}
+      />,
+    )
+    expect(casual).toContain('Base hourly')
+    expect(casual).toContain('Casual hourly (base + 25%)')
+    expect(casual).toContain('$48.28')
+    expect(casual).toContain('$60.34')
+    expect(casual.indexOf('Base hourly')).toBeLessThan(
+      casual.indexOf('Casual hourly'),
+    )
+    expect(html).not.toContain('Casual hourly')
+  })
+
   it('offers the override in plain language', () => {
     expect(html).toContain("Doesn&#x27;t match your payslip?")
   })

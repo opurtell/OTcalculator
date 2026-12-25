@@ -6,6 +6,7 @@ import {
 } from '../data'
 import type { Classification } from '../data'
 import { formatIsoDateAu } from '../app/inputs'
+import { CASUAL_LOADING } from '../engine/types'
 import type { EmploymentType } from '../engine/types'
 import {
   AssumptionNote,
@@ -120,6 +121,18 @@ export function PayBandFields({
         fortnightly={fortnightly}
         secondaryLabel={casual ? 'Base hourly' : 'Fortnightly'}
         secondaryEditable={!casual}
+        extraRows={
+          casual
+            ? [
+                {
+                  // What a casual payslip prints as the hourly rate, so the
+                  // step that matches it is the one to pick (EBA B14.2).
+                  label: `Casual hourly (base + ${CASUAL_LOADING * 100}%)`,
+                  value: fortnightly * (1 + CASUAL_LOADING),
+                },
+              ]
+            : undefined
+        }
         ratesEffective={formatIsoDateAu(RATES_EFFECTIVE_FROM)}
         overridden={overridden}
         onOverride={onOverride}
