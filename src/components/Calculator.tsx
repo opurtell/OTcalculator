@@ -109,9 +109,9 @@ export interface CalculatorProps {
    * fortnight was cleared" notes, and the setup screen's device-storage and
    * privacy wording, which would be untrue for a host that syncs.
    *
-   * It is also full-time only: casual is out of scope for the host, so there
-   * is no Employment toggle anywhere and a casual choice passed in is read,
-   * and reported back, as full-time.
+   * Employment comes from the host: there is no Employment toggle anywhere,
+   * and `initialChoices.employment` (full-time or casual) is priced and
+   * reported back as passed. The host changes it from its own profile.
    */
   embedded?: boolean
   /** Host copy shown above the shift list. Rendered only when `embedded`. */
@@ -145,11 +145,9 @@ export function Calculator({
   embedded = false,
   embeddedNote,
 }: CalculatorProps) {
-  const [fields, setFields] = useState(() =>
-    fieldsFrom(
-      embedded ? { ...initialChoices, employment: 'full-time' } : initialChoices,
-    ),
-  )
+  // Embedded, the host decides employment from its own profile and the
+  // toggle stays hidden; the user changes it there, not here.
+  const [fields, setFields] = useState(() => fieldsFrom(initialChoices))
   const [inSetup, setInSetup] = useState(startAtSetup)
   // Not part of the persisted choices, and deliberately not per-pathway state
   // either: a number typed on the quick tab survives a look at the fortnight

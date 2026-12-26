@@ -107,7 +107,7 @@ describe('embedded mode', () => {
   })
 })
 
-describe('embedded mode is full-time only', () => {
+describe('embedded mode takes employment from the host', () => {
   const casual = { ...DEFAULT_CHOICES, employment: 'casual' as const, pathway: 'fortnight' as const }
   const shift = { id: 'a', date: '2026-10-15', startMin: 420, endMin: 660, endsNextDay: false, kind: 'separate' as const }
 
@@ -126,7 +126,7 @@ describe('embedded mode is full-time only', () => {
     expect(screen.queryByRole('radio', { name: 'Full-time', hidden: true })).toBeNull()
   })
 
-  it('treats a casual choice from the host as full-time', () => {
+  it('prices as casual when the host passes casual', () => {
     render(
       <Calculator
         embedded
@@ -138,16 +138,23 @@ describe('embedded mode is full-time only', () => {
       />,
     )
     expect(screen.getByText('2 other work events')).not.toBeNull()
-    expect(screen.getByText(/overtime shifts/i)).not.toBeNull()
-    expect(screen.queryByText(/casual/i)).toBeNull()
+    expect(screen.queryAllByText(/casual/i).length).toBeGreaterThan(0)
     expect(screen.queryByText(/saved on this device/i)).toBeNull()
   })
 
-  it('emits full-time to the host, even when the host passed casual', () => {
+  it("emits the host's casual choice back unchanged", () => {
     const onChoicesChange = vi.fn()
     render(
       <Calculator embedded initialChoices={casual} startAtSetup onChoicesChange={onChoicesChange} payDate="2026-10-22" />,
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    const last = onChoicesChange.mock.calls.at(-1)?.[0] as { employment: string } | undefined
+    expect(last?.employment).toBe('casual')
+  })
+
+  it('stays full-time when the host passes full-time', () => {
+    const onChoicesChange = vi.fn()
+    render(<Calculator embedded startAtSetup onChoicesChange={onChoicesChange} payDate="2026-10-22" />)
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
     const last = onChoicesChange.mock.calls.at(-1)?.[0] as { employment: string } | undefined
     expect(last?.employment).toBe('full-time')
