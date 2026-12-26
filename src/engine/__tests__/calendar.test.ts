@@ -102,9 +102,9 @@ describe('dayKind', () => {
 
 describe('isBeyondHolidayData', () => {
   it('is false inside the horizon and true past it', () => {
-    // The ACT list currently runs to King's Birthday, 14 June 2027.
-    expect(isBeyondHolidayData('2027-06-14', HOLIDAYS_2026)).toBe(false)
-    expect(isBeyondHolidayData('2027-06-15', HOLIDAYS_2026)).toBe(true)
+    // The list runs to the E10.4.1 day, 29 December 2027.
+    expect(isBeyondHolidayData('2027-12-29', HOLIDAYS_2026)).toBe(false)
+    expect(isBeyondHolidayData('2027-12-30', HOLIDAYS_2026)).toBe(true)
   })
 })
 
