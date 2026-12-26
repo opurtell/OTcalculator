@@ -72,7 +72,7 @@ describe('fortnightWarnings', () => {
   it('warns rather than under-paying past the holiday horizon', () => {
     // §3.7: the list ends, and a date past the end must say so rather than be
     // silently priced as an ordinary weekday.
-    const [text] = warn([shift({ id: 'a', date: '2027-08-02' })])
+    const [text] = warn([shift({ id: 'a', date: '2028-02-02' })])
     expect(text).toContain('Public holidays are only known through')
     expect(text).toContain('the real figure is higher')
   })

@@ -313,10 +313,10 @@ describe('flags', () => {
   })
 
   it('warns rather than underpaying past the end of the holiday list', () => {
-    const attendance = price([shift('2027-06-16', '09:00', '13:00')])
+    const attendance = price([shift('2028-01-05', '09:00', '13:00')])
     expect(attendance.flags).toContainEqual({
       kind: 'beyond-holiday-data',
-      date: '2027-06-16',
+      date: '2028-01-05',
     })
   })
 
@@ -332,11 +332,11 @@ describe('flags', () => {
     // Sunday 22:00 → Monday 01:00 carries sun_2x straight through, so nothing
     // in the rate signals the new day. The Monday still has to raise its own
     // beyond-holiday-data warning.
-    const attendance = price([shift('2027-06-20', '22:00', '01:00')])
+    const attendance = price([shift('2028-01-09', '22:00', '01:00')])
     expect(attendance.crossesMidnight).toBe(true)
     expect(attendance.flags).toContainEqual({
       kind: 'beyond-holiday-data',
-      date: '2027-06-21',
+      date: '2028-01-10',
     })
   })
 })

@@ -66,12 +66,23 @@ describe('pay bands', () => {
 })
 
 describe('public holidays', () => {
-  it('observes Boxing Day 2026 on the Monday, not the Saturday', () => {
-    // 26 December 2026 is a Saturday. Treating it as a public holiday would
-    // pay 2.5× for a day that is actually 2×.
-    expect(ACT_HOLIDAY_CALENDAR.dates.has('2026-12-26')).toBe(false)
+  it('treats Boxing Day 2026 as a holiday on the Saturday and its Monday substitute', () => {
+    // 26 December 2026 is a Saturday. The day itself and Monday 28 December
+    // are both public holidays (ACT Holidays Act s3; Oscar, 26 Dec 2026), and
+    // Tuesday 29th is the ACTPS E10.4.1 day. Matches the Pay Tracker.
+    expect(ACT_HOLIDAY_CALENDAR.dates.has('2026-12-26')).toBe(true)
     expect(ACT_HOLIDAY_CALENDAR.dates.has('2026-12-28')).toBe(true)
-    expect(holidayNameFor('2026-12-28')).toBe('Boxing Day (observed)')
+    expect(ACT_HOLIDAY_CALENDAR.dates.has('2026-12-29')).toBe(true)
+    expect(holidayNameFor('2026-12-28')).toBe('Boxing Day (substitute)')
+  })
+
+  it('matches the Pay Tracker on the days the old list got wrong', () => {
+    // Reconciliation Day is the first Monday on or after 27 May (E10.3.9).
+    expect(ACT_HOLIDAY_CALENDAR.dates.has('2026-05-25')).toBe(false)
+    expect(ACT_HOLIDAY_CALENDAR.dates.has('2026-06-01')).toBe(true)
+    // Easter Sunday (E10.3.6) and the weekend-Anzac Monday.
+    expect(ACT_HOLIDAY_CALENDAR.dates.has('2026-04-05')).toBe(true)
+    expect(ACT_HOLIDAY_CALENDAR.dates.has('2026-04-27')).toBe(true)
   })
 
   it('knows Canberra Day 2026', () => {
@@ -79,7 +90,7 @@ describe('public holidays', () => {
   })
 
   it('stops at the last published holiday rather than the end of the year', () => {
-    expect(COVERS_THROUGH).toBe('2027-06-14')
+    expect(COVERS_THROUGH).toBe('2027-12-29')
     expect(ACT_HOLIDAY_CALENDAR.coversThrough).toBe(COVERS_THROUGH)
     // Nothing may be listed past the horizon, or the horizon is wrong.
     for (const holiday of ACT_PUBLIC_HOLIDAYS) {
